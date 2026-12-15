@@ -1,0 +1,53 @@
+{
+  "amparoLegal": {
+    "codigo": 1,
+    "descricao": "pregão: modalidade de licitação obrigatória para aquisição de bens e serviços comuns",
+    "nome": "Lei 14.133/2021, Art. 28, I"
+  },
+  "anoCompra": 2026,
+  "dataAberturaProposta": "2026-12-09T08:00:01",
+  "dataAtualizacao": "2026-12-10T00:00:05",
+  "dataAtualizacaoGlobal": "2026-12-10T00:00:07",
+  "dataEncerramentoProposta": "2026-12-18T08:00:01",
+  "dataInclusao": "2026-12-10T00:00:05",
+  "dataPublicacaoPncp": "2026-12-10T00:00:05",
+  "emendaParlamentar": null,
+  "fontesOrcamentarias": [],
+  "informacaoComplementar": null,
+  "justificativaPresencial": null,
+  "linkProcessoEletronico": null,
+  "linkSistemaOrigem": null,
+  "modalidadeId": 6,
+  "modalidadeNome": "Pregão - Eletrônico",
+  "modoDisputaId": 1,
+  "modoDisputaNome": "Aberto",
+  "numeroCompra": "PR78",
+  "numeroControlePNCP": "01612441000107-1-000181/2026",
+  "objetoCompra": "AQUISIÇÃO DE UTENSÍLIOS, ELETRODOMÉSTICOS, ELETRÔNICOS E MOVEIS DESTINADO A SECRETARIA MUNICIPAL DE EDUCAÇÃO E CULTURA",
+  "orgaoEntidade": {
+    "cnpj": "01612441000107",
+    "esferaId": "M",
+    "poderId": "N",
+    "razaoSocial": "MUNICIPIO DE BELA VISTA DO CAROBA"
+  },
+  "orgaoSubRogado": null,
+  "processo": "PR78/2026",
+  "sequencialCompra": 181,
+  "situacaoCompraId": 1,
+  "situacaoCompraNome": "Divulgada no PNCP",
+  "srp": true,
+  "tipoInstrumentoConvocatorioCodigo": 1,
+  "tipoInstrumentoConvocatorioNome": "Edital",
+  "unidadeOrgao": {
+    "codigoIbge": "4102752",
+    "codigoUnidade": "1",
+    "municipioNome": "Bela Vista da Caroba",
+    "nomeUnidade": "Prefeitura Municipal de Bela Vista da Caroba",
+    "ufNome": "Paraná",
+    "ufSigla": "PR"
+  },
+  "unidadeSubRogada": null,
+  "usuarioNome": "Pública Tecnologia Ltda.",
+  "valorTotalEstimado": 167325,
+  "valorTotalHomologado": null
+}

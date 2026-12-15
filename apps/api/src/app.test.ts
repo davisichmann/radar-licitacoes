@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app.js';
 import { loadEnv } from './config.js';
-import { createDb, type Db } from './db.js';
+import { createDb, type Db } from './db/pool.js';
 
 describe('GET /health', () => {
   it('responde ok quando o banco está acessível', async () => {

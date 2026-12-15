@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import type { Db } from './db.js';
+import type { Db } from './db/pool.js';
 
 interface AppDeps {
   db: Db;
