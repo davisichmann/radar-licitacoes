@@ -52,7 +52,17 @@ apps/web             React + Vite
 | `GET /auth/eu`                           | usuário logado (401 se não houver sessão)                                                                                                                                                                                                                        |
 | `GET /perfis` / `POST /perfis`           | lista / cria perfis do usuário logado (até 10)                                                                                                                                                                                                                   |
 | `PUT /perfis/:id` / `DELETE /perfis/:id` | altera / exclui um perfil do usuário logado                                                                                                                                                                                                                      |
+| `POST /perfis/previa`                    | editais abertos que casam com um perfil ainda não salvo (mesma regra dos alertas)                                                                                                                                                                                |
 | `GET /cnaes?q=`                          | busca CNAE por texto ou código, com sugestões de palavras-chave                                                                                                                                                                                                  |
+
+## Telas
+
+| Endereço                      | O que tem                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `/`                           | busca de editais e painel de prazos                                                                           |
+| `/entrar`, `/criar-conta`     | login e cadastro                                                                                              |
+| `/perfis`                     | perfis salvos (exige login)                                                                                   |
+| `/perfis/novo`, `/perfis/:id` | editor de perfil: CNAE com sugestões de palavras-chave, estados, modalidades, faixa de valor e prévia ao vivo |
 
 ## Testes
 

@@ -1,16 +1,26 @@
+import { Link, useNavigate } from 'react-router';
+import { useTotalAbertos } from '../hooks/useEditais';
+import { useSair, useSessao } from '../hooks/useSessao';
 import { formatarDataPorExtenso } from '../lib/formatos';
 import type { Aba } from '../hooks/useEstadoNaUrl';
 import styles from './Masthead.module.css';
 
+export type Secao = Aba | 'perfis' | 'conta';
+
 interface Props {
-  totalAbertos: number | undefined;
-  aba: Aba;
-  onTrocarAba: (aba: Aba) => void;
+  secao: Secao;
+  /** Na tela de busca, trocar de aba só muda o estado; nas outras páginas, navega. */
+  onTrocarAba?: (aba: Aba) => void;
 }
 
 const numero = new Intl.NumberFormat('pt-BR');
 
-export function Masthead({ totalAbertos, aba, onTrocarAba }: Props) {
+export function Masthead({ secao, onTrocarAba }: Props) {
+  const navegar = useNavigate();
+  const totalAbertos = useTotalAbertos().data;
+  const irPara = (aba: Aba) =>
+    onTrocarAba ? onTrocarAba(aba) : navegar(aba === 'prazos' ? '/?aba=prazos' : '/');
+
   return (
     <header className={styles.masthead}>
       <div className={styles.linhaEdicao}>
@@ -20,7 +30,9 @@ export function Masthead({ totalAbertos, aba, onTrocarAba }: Props) {
 
       <div className={styles.titulo}>
         <h1>
-          Radar <em>de</em> Licitações
+          <Link to="/" className={styles.marca}>
+            Radar <em>de</em> Licitações
+          </Link>
         </h1>
         <p className={styles.contador} aria-live="polite">
           <RadarAnimado />
@@ -34,15 +46,54 @@ export function Masthead({ totalAbertos, aba, onTrocarAba }: Props) {
         </p>
       </div>
 
-      <nav className={styles.abas} aria-label="Seções">
-        <button type="button" aria-current={aba === 'busca'} onClick={() => onTrocarAba('busca')}>
-          Busca
-        </button>
-        <button type="button" aria-current={aba === 'prazos'} onClick={() => onTrocarAba('prazos')}>
-          Painel de prazos
-        </button>
-      </nav>
+      <div className={styles.barraNavegacao}>
+        <nav className={styles.abas} aria-label="Seções">
+          <button type="button" aria-current={secao === 'busca'} onClick={() => irPara('busca')}>
+            Busca
+          </button>
+          <button type="button" aria-current={secao === 'prazos'} onClick={() => irPara('prazos')}>
+            Painel de prazos
+          </button>
+          <button
+            type="button"
+            aria-current={secao === 'perfis'}
+            onClick={() => navegar('/perfis')}
+          >
+            Meus perfis
+          </button>
+        </nav>
+        <Conta />
+      </div>
     </header>
+  );
+}
+
+function Conta() {
+  const sessao = useSessao();
+  const sair = useSair();
+  const navegar = useNavigate();
+
+  if (sessao.isPending) return <span className={styles.conta} />;
+  if (!sessao.data) {
+    return (
+      <span className={styles.conta}>
+        <Link to="/entrar">Entrar</Link>
+        <Link to="/criar-conta" className={styles.destaque}>
+          Criar conta
+        </Link>
+      </span>
+    );
+  }
+  return (
+    <span className={styles.conta}>
+      <span className={styles.nome}>{sessao.data.nome}</span>
+      <button
+        type="button"
+        onClick={() => sair.mutate(undefined, { onSuccess: () => navegar('/') })}
+      >
+        Sair
+      </button>
+    </span>
   );
 }
 

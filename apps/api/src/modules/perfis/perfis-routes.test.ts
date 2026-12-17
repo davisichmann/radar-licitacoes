@@ -107,3 +107,41 @@ describe('GET /cnaes', () => {
     expect(porCodigo[0]).toMatchObject({ codigo: '8121400', sugestoes: ['faxina'] });
   });
 });
+
+describe('POST /perfis/previa', () => {
+  it('mostra os editais abertos que casam com o perfil, sem salvar nada', async () => {
+    const { criarEdital } = await import('../../test/fabrica-editais.js');
+    await criarEdital(client, { objeto: 'Aquisição de notebooks', uf: 'PR' });
+    await criarEdital(client, { objeto: 'Aquisição de impressoras multifuncionais', uf: 'SC' });
+    await criarEdital(client, { objeto: 'Aquisição de pneus', uf: 'PR' });
+    const { cookie } = await cadastrar();
+
+    const res = await req('POST', '/perfis/previa', cookie, {
+      palavrasChave: ['notebooks', 'impressoras'],
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().total).toBe(2);
+    expect((await req('GET', '/perfis', cookie)).json().itens).toEqual([]);
+  });
+
+  it('sem palavras-chave, usa as sugestões dos CNAEs escolhidos', async () => {
+    const { criarEdital } = await import('../../test/fabrica-editais.js');
+    await criarEdital(client, { objeto: 'Contratação de faxina em prédios públicos' });
+    const { cookie } = await cadastrar();
+
+    const res = await req('POST', '/perfis/previa', cookie, { cnaes: ['8121400'] });
+
+    expect(res.json().itens.map((e: { objeto: string }) => e.objeto)).toEqual([
+      'Contratação de faxina em prédios públicos',
+    ]);
+  });
+
+  it('exige login e valida o perfil', async () => {
+    expect(
+      (await req('POST', '/perfis/previa', undefined, { palavrasChave: ['x1'] })).statusCode,
+    ).toBe(401);
+    const { cookie } = await cadastrar();
+    expect((await req('POST', '/perfis/previa', cookie, {})).statusCode).toBe(400);
+  });
+});

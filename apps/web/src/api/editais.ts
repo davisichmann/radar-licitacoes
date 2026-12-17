@@ -1,5 +1,6 @@
 // Tipos e chamadas da API de editais. Espelham o que o back devolve em GET /editais.
 // Se o contrato mudar no back, é aqui que o TypeScript vai acusar no front.
+import { requisitar } from './cliente';
 
 export interface EditalResumo {
   id: number;
@@ -44,15 +45,6 @@ export interface Filtros {
   ordenar?: Ordenacao;
 }
 
-export class ErroApi extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
 /** Converte os filtros em query string, omitindo o que está vazio. */
 export function paraQueryString(filtros: Filtros, pagina = 1, porPagina = 20): string {
   const p = new URLSearchParams();
@@ -67,25 +59,12 @@ export function paraQueryString(filtros: Filtros, pagina = 1, porPagina = 20): s
   return p.toString();
 }
 
-async function obter<T>(caminho: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`/api${caminho}`, { signal, headers: { accept: 'application/json' } });
-  if (!res.ok) {
-    const corpo = (await res.json().catch(() => null)) as {
-      mensagem?: string;
-      detalhes?: Array<{ campo: string; mensagem: string }>;
-    } | null;
-    const detalhe = corpo?.detalhes?.map((d) => `${d.campo}: ${d.mensagem}`).join('; ');
-    throw new ErroApi(detalhe || corpo?.mensagem || `Erro ${res.status}`, res.status);
-  }
-  return res.json() as Promise<T>;
-}
-
 export function buscarEditais(filtros: Filtros, pagina: number, signal?: AbortSignal) {
-  return obter<PaginaEditais>(`/editais?${paraQueryString(filtros, pagina)}`, signal);
+  return requisitar<PaginaEditais>(`/editais?${paraQueryString(filtros, pagina)}`, { signal });
 }
 
 export function buscarEdital(id: number, signal?: AbortSignal) {
-  return obter<EditalDetalhe>(`/editais/${id}`, signal);
+  return requisitar<EditalDetalhe>(`/editais/${id}`, { signal });
 }
 
 export const MODALIDADES = [
