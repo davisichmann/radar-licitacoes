@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { carregarEnvDeTeste } from './env.js';
 
-const envFile = new URL('../../../../.env', import.meta.url);
-if (existsSync(envFile)) process.loadEnvFile(envFile);
+// Roda em cada processo de teste, antes dos arquivos de teste.
+carregarEnvDeTeste();

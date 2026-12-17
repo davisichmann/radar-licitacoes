@@ -1,14 +1,13 @@
-import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runner } from 'node-pg-migrate';
+import pg from 'pg';
+import { carregarEnvDeTeste } from './env.js';
 
-// Roda uma vez antes de todos os testes: garante que o banco está com o schema atualizado.
+// Roda uma vez antes de todos os testes: garante que o banco de testes existe
+// e está com o schema atualizado.
 export default async function setup() {
-  const envFile = new URL('../../../../.env', import.meta.url);
-  if (existsSync(envFile)) process.loadEnvFile(envFile);
-
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) throw new Error('DATABASE_URL não definida para os testes');
+  const databaseUrl = carregarEnvDeTeste();
+  await criarBancoSeNaoExistir(databaseUrl);
 
   await runner({
     databaseUrl,
@@ -17,4 +16,18 @@ export default async function setup() {
     direction: 'up',
     log: () => {},
   });
+}
+
+async function criarBancoSeNaoExistir(databaseUrl: string) {
+  const url = new URL(databaseUrl);
+  const nome = url.pathname.slice(1);
+  url.pathname = '/postgres'; // banco padrão de manutenção, sempre existe
+  const admin = new pg.Client({ connectionString: url.toString() });
+  await admin.connect();
+  try {
+    const { rowCount } = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [nome]);
+    if (!rowCount) await admin.query(`CREATE DATABASE "${nome.replaceAll('"', '""')}"`);
+  } finally {
+    await admin.end();
+  }
 }

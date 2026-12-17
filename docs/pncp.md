@@ -29,3 +29,11 @@ Medido em dez/2026: **~1.250 pregões eletrônicos publicados em um único dia**
 6. **Ouro para pequenas empresas:** nos itens, `tipoBeneficioNome: "Participação exclusiva para ME/EPP"`.
 
 Exemplo real de resposta: [`apps/api/test/fixtures/pncp-contratacao.json`](../apps/api/test/fixtures/pncp-contratacao.json)
+
+## Aprendido na coleta e na busca
+
+7. **Limite de requisições:** depois de ~10 chamadas seguidas a API responde **429**, sem `Retry-After`. O coletor espera 1s entre chamadas e, no 429, espera 15s, 30s, 60s...
+8. **`tamanhoPagina`:** em `/contratacoes/publicacao`, 50 funciona e 100 devolve **400**. (Em `/proposta`, 50 chegou a dar 500.)
+9. **Sem resultados = 204**, sem corpo, e não uma lista vazia.
+10. **Dispensa sem prazo não é oportunidade.** ~80% das dispensas vêm sem `dataEncerramentoProposta`: são "Ato que autoriza a Contratação Direta" (o fornecedor já foi escolhido, por exemplo um remédio por ordem judicial). Por isso a busca de "abertos" exige prazo no futuro.
+11. **Volume de um dia útil (14/12/2026):** Dispensa ~2.760, Pregão eletrônico ~1.140, Inexigibilidade ~1.000, Concorrência eletrônica ~180, Credenciamento ~80.
