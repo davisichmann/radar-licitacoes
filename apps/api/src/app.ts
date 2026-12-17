@@ -1,7 +1,12 @@
+import cookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyError } from 'fastify';
 import { z } from 'zod';
 import type { Queryable } from './db/queryable.js';
+import { authRoutes } from './modules/auth/auth-routes.js';
+import { cnaesRoutes } from './modules/cnaes/cnaes-routes.js';
 import { editaisRoutes } from './modules/editais/editais-routes.js';
+import { perfisRoutes } from './modules/perfis/perfis-routes.js';
 
 // Mensagens de validação em português (ex.: "Número muito pequeno: esperado >= 0").
 z.config(z.locales.ptBR());
@@ -9,13 +14,26 @@ z.config(z.locales.ptBR());
 interface AppDeps {
   db: Queryable;
   logger?: boolean;
+  /** Cookie só por HTTPS. Ligado em produção. */
+  cookieSeguro?: boolean;
+  /** Tentativas de login/cadastro por IP a cada 15 min. */
+  limiteTentativas?: number;
 }
 
 // A app é montada numa função (sem chamar listen) para que os testes consigam
 // criá-la e fazer requisições em memória com app.inject().
 // Quem cria a conexão com o banco (server.ts ou o teste) é quem fecha.
-export function buildApp({ db, logger = false }: AppDeps) {
+export function buildApp({
+  db,
+  logger = false,
+  cookieSeguro = false,
+  limiteTentativas = 10,
+}: AppDeps) {
   const app = Fastify({ logger });
+
+  app.register(cookie);
+  // global: false = o limite só vale nas rotas que pedirem (login e cadastro).
+  app.register(rateLimit, { global: false });
 
   app.get('/health', async (_req, reply) => {
     try {
@@ -43,6 +61,9 @@ export function buildApp({ db, logger = false }: AppDeps) {
   });
 
   app.register(editaisRoutes(db));
+  app.register(authRoutes(db, { cookieSeguro, limiteTentativas }));
+  app.register(perfisRoutes(db));
+  app.register(cnaesRoutes(db));
 
   return app;
 }

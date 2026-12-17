@@ -13,9 +13,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
-    "coletar": "tsx --env-file-if-exists=../../.env src/scripts/coletar.ts"
+    "coletar": "tsx --env-file-if-exists=../../.env src/scripts/coletar.ts",
+    "cnaes:importar": "tsx --env-file-if-exists=../../.env src/scripts/importar-cnaes.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/rate-limit": "^11.3.0",
     "croner": "^11.1.0",
     "fastify": "^5.12.9",
     "node-pg-migrate": "^9.0.1",

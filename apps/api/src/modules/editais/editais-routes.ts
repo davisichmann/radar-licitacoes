@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { z } from 'zod';
 import type { Queryable } from '../../db/queryable.js';
+import { erroDeValidacao } from '../../lib/validacao.js';
 import { buscarEditais, buscarEditalPorId } from './busca/busca-repository.js';
 import { buscaSchema, idSchema } from './busca/busca-schema.js';
 
@@ -24,12 +24,5 @@ export function editaisRoutes(db: Queryable): FastifyPluginAsync {
         return reply.code(404).send({ erro: 'nao_encontrado', mensagem: 'Edital não encontrado' });
       return edital;
     });
-  };
-}
-
-function erroDeValidacao(erro: z.ZodError) {
-  return {
-    erro: 'parametros_invalidos',
-    detalhes: erro.issues.map((i) => ({ campo: i.path.join('.'), mensagem: i.message })),
   };
 }
