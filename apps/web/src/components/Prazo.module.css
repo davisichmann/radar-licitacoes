@@ -1,0 +1,60 @@
+.prazo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--regua);
+  color: var(--tinta-2);
+}
+
+.prazo[data-urgencia='alta'] {
+  border-color: var(--ambar);
+  color: var(--ambar);
+}
+
+.prazo[data-urgencia='critica'] {
+  border-color: var(--sinal);
+  color: var(--sinal);
+}
+
+.numero {
+  font-family: var(--fonte-numero);
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.palavra {
+  font-family: var(--fonte-titulo);
+  font-size: 1.45rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.rotulo {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ate {
+  margin-top: 0.2rem;
+  font-family: var(--fonte-numero);
+  font-size: 0.7rem;
+  color: var(--tinta-3);
+  white-space: nowrap;
+}
+
+.prazo[data-urgencia='critica'] .palavra {
+  animation: pulsar 2.4s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  50% {
+    opacity: 0.55;
+  }
+}

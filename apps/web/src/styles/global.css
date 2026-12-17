@@ -1,0 +1,84 @@
+/*
+ * Identidade visual: um "boletim oficial" redesenhado.
+ * Papel, tinta e réguas, como um diário oficial. A cor forte (sinal) aparece
+ * só onde o usuário precisa agir: prazos acabando.
+ */
+:root {
+  --papel: #f3efe6;
+  --papel-escuro: #e9e2d3;
+  --papel-claro: #faf8f3;
+  --tinta: #1c1b18;
+  --tinta-2: #45423b;
+  --tinta-3: #77726a;
+  --regua: #cec5b2;
+  --regua-forte: #1c1b18;
+  --sinal: #c4321a;
+  --sinal-fundo: #f6dcd3;
+  --ambar: #a86a12;
+  --ambar-fundo: #f3e4c6;
+
+  --fonte-titulo: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --fonte-texto: 'Public Sans Variable', 'Segoe UI', sans-serif;
+  --fonte-numero: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  --largura: 72rem;
+  --raio: 2px;
+
+  color-scheme: light;
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--papel);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* Grão de papel: ruído SVG bem sutil por cima do fundo. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at top, var(--papel-claro), var(--papel) 60%);
+  background-attachment: fixed;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sinal);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
