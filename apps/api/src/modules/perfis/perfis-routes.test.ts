@@ -137,6 +137,21 @@ describe('POST /perfis/previa', () => {
     ]);
   });
 
+  it('com um CNAE sem sugestões e sem palavras-chave, não encontra nada (em vez de tudo)', async () => {
+    const { criarEdital } = await import('../../test/fabrica-editais.js');
+    await criarEdital(client, { objeto: 'Aquisição de pneus' });
+    await client.query(
+      `INSERT INTO cnaes (codigo, descricao, atividades, sugestoes)
+       VALUES ('9999999', 'SEM SUGESTÕES', '{}', '{}')`,
+    );
+    const { cookie } = await cadastrar();
+
+    const res = await req('POST', '/perfis/previa', cookie, { cnaes: ['9999999'] });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ total: 0, itens: [] });
+  });
+
   it('exige login e valida o perfil', async () => {
     expect(
       (await req('POST', '/perfis/previa', undefined, { palavrasChave: ['x1'] })).statusCode,

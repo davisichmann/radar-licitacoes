@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
     "coletar": "tsx --env-file-if-exists=../../.env src/scripts/coletar.ts",
-    "cnaes:importar": "tsx --env-file-if-exists=../../.env src/scripts/importar-cnaes.ts"
+    "cnaes:importar": "tsx --env-file-if-exists=../../.env src/scripts/importar-cnaes.ts",
+    "alertas": "tsx --env-file-if-exists=../../.env src/scripts/alertas.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",
@@ -22,12 +23,14 @@
     "croner": "^11.1.0",
     "fastify": "^5.12.9",
     "node-pg-migrate": "^9.0.1",
+    "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.16",
     "vitest": "^5.1.2"

@@ -16,5 +16,13 @@ services:
       timeout: 3s
       retries: 10
 
+  # Caixa de correio de mentira para desenvolvimento: recebe por SMTP na 1025 e mostra os
+  # e-mails em http://localhost:8025. Nada sai para a internet.
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
 volumes:
   db-data:
