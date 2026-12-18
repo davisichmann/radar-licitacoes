@@ -7,6 +7,7 @@ import { perfilSchema } from '../perfis/perfil-schema.js';
 import { criarPerfil } from '../perfis/perfis-repository.js';
 import { MAX_TENTATIVAS } from './alertas-repository.js';
 import { executarAlertas } from './alertas-job.js';
+import { tokenDeDescadastro } from './descadastro.js';
 import type { Email, EnviarEmail } from './email.js';
 
 const client = new pg.Client({ connectionString: loadEnv().DATABASE_URL });
@@ -16,6 +17,7 @@ beforeEach(() => client.query('BEGIN'));
 afterEach(() => client.query('ROLLBACK'));
 
 const log = { info: () => {}, warn: () => {}, error: () => {} };
+const SEGREDO = 'segredo-de-teste-com-pelo-menos-32-caracteres';
 
 /** "Caixa de saída" falsa: guarda os e-mails em vez de mandar. */
 function caixaDeSaida() {
@@ -27,7 +29,7 @@ function caixaDeSaida() {
 }
 
 const rodar = (enviar: EnviarEmail) =>
-  executarAlertas({ db: client, enviar, appUrl: 'https://radar.exemplo', log });
+  executarAlertas({ db: client, enviar, appUrl: 'https://radar.exemplo', segredo: SEGREDO, log });
 
 let usuarios = 0;
 async function criarUsuario(nome = 'Ana Souza') {
@@ -67,6 +69,13 @@ describe('alertas por e-mail', () => {
     expect(caixa.enviados[0]!.html).toContain(`https://radar.exemplo/?edital=${casa}`);
     expect(caixa.enviados[0]!.texto).not.toContain('pneus');
     expect(await statusDosAlertas()).toEqual([{ status: 'enviado', tentativas: 1 }]);
+    // Link de descadastro assinado para este usuário, no rodapé e no cabeçalho do Gmail.
+    const token = encodeURIComponent(tokenDeDescadastro(SEGREDO, ana));
+    expect(caixa.enviados[0]!.texto).toContain(`https://radar.exemplo/descadastrar?t=${token}`);
+    expect(caixa.enviados[0]!.cabecalhos).toEqual({
+      'List-Unsubscribe': `<https://radar.exemplo/api/alertas/descadastrar?t=${token}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
 
     // Segunda execução: nada novo, nada enviado.
     const segunda = await rodar(caixa.enviar);

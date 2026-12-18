@@ -42,6 +42,10 @@ const montar = (perfis: PerfilDoEmail[]) =>
     usuario: { nome: 'Ana Souza', email: 'ana@exemplo.com' },
     perfis,
     appUrl: 'https://radar.exemplo',
+    descadastro: {
+      pagina: 'https://radar.exemplo/descadastrar?t=abc',
+      umClique: 'https://radar.exemplo/api/alertas/descadastrar?t=abc',
+    },
     agora: new Date('2026-12-17T10:00:00Z'),
   });
 

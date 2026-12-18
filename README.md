@@ -43,6 +43,8 @@ apps/web             React + Vite
 
 ## API
 
+Todas as rotas ficam sob o prefixo `/api` (ex.: `GET /api/editais`), em desenvolvimento e em produção.
+
 | Endpoint                                 | O que faz                                                                                                                                                                                                                                                        |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /health`                            | situação da API e do banco                                                                                                                                                                                                                                       |
@@ -55,6 +57,7 @@ apps/web             React + Vite
 | `PUT /perfis/:id` / `DELETE /perfis/:id` | altera / exclui um perfil do usuário logado                                                                                                                                                                                                                      |
 | `POST /perfis/previa`                    | editais abertos que casam com um perfil ainda não salvo (mesma regra dos alertas)                                                                                                                                                                                |
 | `GET /cnaes?q=`                          | busca CNAE por texto ou código, com sugestões de palavras-chave                                                                                                                                                                                                  |
+| `POST /alertas/descadastrar?t=`          | desliga os alertas por e-mail (link assinado dos e-mails; aceita o "um clique" do Gmail)                                                                                                                                                                         |
 
 ## Telas
 
@@ -75,6 +78,19 @@ O worker (`npm run dev:worker`) roda os alertas uma vez por dia (`ALERTAS_CRON`,
 Se o envio falhar, o alerta continua pendente e sai na execução seguinte (até 3 tentativas). Alertas cujo edital fechou, ou cujo perfil foi pausado, viram `descartado`. A restrição `UNIQUE (perfil_id, edital_id, canal)` garante que o mesmo edital nunca é avisado duas vezes.
 
 Em desenvolvimento, os e-mails vão para o [Mailpit](http://localhost:8025): nada sai para a internet. Em produção, basta apontar `SMTP_URL` para um provedor (SES, Resend, Brevo...).
+
+## Deploy
+
+Produção roda no Railway, com domínio próprio e e-mail pelo Resend. Passo a passo em [docs/deploy.md](docs/deploy.md).
+
+Para testar a imagem de produção localmente:
+
+```bash
+docker build -t radar .
+docker run --env-file .env -p 3333:3333 radar   # site + API em http://localhost:3333
+```
+
+Com `NODE_ENV=production`, a API recusa subir sem `APP_URL` https, `SEGREDO`, `SMTP_URL` e `EMAIL_REMETENTE` de produção.
 
 ## Testes
 

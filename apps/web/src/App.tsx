@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { ExigirLogin } from './components/ExigirLogin';
 import { CriarConta } from './pages/CriarConta';
+import { Descadastrar } from './pages/Descadastrar';
 import { EditarPerfil } from './pages/EditarPerfil';
 import { Entrar } from './pages/Entrar';
 import { MeusPerfis } from './pages/MeusPerfis';
@@ -15,6 +16,7 @@ export function App() {
         <Route path="/" element={<TelaBusca />} />
         <Route path="/entrar" element={<Entrar />} />
         <Route path="/criar-conta" element={<CriarConta />} />
+        <Route path="/descadastrar" element={<Descadastrar />} />
         <Route element={<ExigirLogin />}>
           <Route path="/perfis" element={<MeusPerfis />} />
           <Route path="/perfis/novo" element={<EditarPerfil />} />

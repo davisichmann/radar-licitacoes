@@ -85,6 +85,8 @@ function simularApi(inicial: { logado?: boolean; perfis?: Perfil[] } = {}) {
         estado.logado = false;
         return responder(204);
       }
+      if (caminho === '/alertas/descadastrar')
+        return responder(200, { descadastrado: true, perfisAfetados: 2 });
       if (caminho === '/editais')
         return responder(200, { itens: [], total: 0, pagina: 1, porPagina: 1, totalPaginas: 1 });
       if (caminho === '/cnaes') return responder(200, { itens: [CNAE_INFORMATICA] });
@@ -263,5 +265,29 @@ describe('perfis', () => {
     expect(screen.getByRole('button', { name: 'PR' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByLabelText('Valor máximo')).toHaveValue('200.000');
     expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument();
+  });
+});
+
+describe('descadastro pelo link do e-mail', () => {
+  it('só descadastra depois do clique de confirmação', async () => {
+    const chamadas = simularApi();
+    abrir('/descadastrar?t=7.assinatura');
+
+    await screen.findByRole('heading', { name: /Parar os alertas por e-mail/ });
+    expect(chamadas.some((c) => c.caminho === '/alertas/descadastrar')).toBe(false);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Parar os alertas' }));
+
+    expect(await screen.findByRole('heading', { name: /sem mais e-mails/ })).toBeInTheDocument();
+    const chamada = chamadas.find((c) => c.caminho === '/alertas/descadastrar');
+    expect(chamada?.metodo).toBe('POST');
+  });
+
+  it('avisa quando o link está quebrado', async () => {
+    simularApi();
+    abrir('/descadastrar');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Link de descadastro inválido.');
+    expect(screen.getByRole('button', { name: 'Parar os alertas' })).toBeDisabled();
   });
 });
