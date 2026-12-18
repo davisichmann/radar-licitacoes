@@ -3,7 +3,9 @@ import { z } from 'zod';
 import type { Queryable } from '../../db/queryable.js';
 import { erroDeValidacao } from '../../lib/validacao.js';
 import { exigirLogin, usuarioLogado } from '../auth/exigir-login.js';
-import { cnaesInexistentes } from '../cnaes/cnaes-repository.js';
+import { cnaesInexistentes, obterCnaes } from '../cnaes/cnaes-repository.js';
+import { buscarEditais } from '../editais/busca/busca-repository.js';
+import { filtrosDoPerfil } from './perfil-busca.js';
 import { MAX_PERFIS_POR_USUARIO, perfilSchema } from './perfil-schema.js';
 import {
   atualizarPerfil,
@@ -40,6 +42,16 @@ export function perfisRoutes(db: Queryable): FastifyPluginAsync {
       }
       return dados.data;
     }
+
+    // Prévia: quais editais abertos casam com o perfil que está sendo editado (ainda não salvo).
+    // POST porque o perfil vai no corpo; nada é gravado.
+    app.post('/perfis/previa', async (req, reply) => {
+      const corpo = typeof req.body === 'object' && req.body ? req.body : {};
+      const dados = await validar({ nome: 'prévia', ...corpo }, reply);
+      if (!dados) return reply;
+      const sugestoes = (await obterCnaes(db, dados.cnaes)).flatMap((c) => c.sugestoes);
+      return buscarEditais(db, filtrosDoPerfil(dados, sugestoes));
+    });
 
     app.get('/perfis', async (req) => ({ itens: await listarPerfis(db, usuarioLogado(req).id) }));
 

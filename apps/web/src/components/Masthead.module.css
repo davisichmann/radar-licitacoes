@@ -104,10 +104,68 @@
   animation: piscar 3.2s ease-in-out infinite;
 }
 
+.marca {
+  color: inherit;
+  text-decoration: none;
+}
+
+.barraNavegacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  border-bottom: 3px double var(--regua-forte);
+}
+
 .abas {
   display: flex;
-  gap: 1.75rem;
-  border-bottom: 3px double var(--regua-forte);
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+}
+
+.conta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.conta a,
+.conta button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--tinta-2);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--regua);
+}
+
+.conta a:hover,
+.conta button:hover {
+  color: var(--tinta);
+  text-decoration-color: var(--tinta);
+}
+
+.conta .destaque {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--tinta);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.conta .destaque:hover {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.nome {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--tinta);
 }
 
 .abas button {

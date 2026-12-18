@@ -1,0 +1,145 @@
+/* Formulários no estilo "ficha de inscrição": campos sobre linhas, rótulos em versalete. */
+
+.cartao {
+  max-width: 30rem;
+  margin: 3rem auto 4rem;
+  animation: surgir 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.titulo {
+  margin: 0 0 0.35rem;
+  font-family: var(--fonte-titulo);
+  font-size: 2.6rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.titulo em {
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+.subtitulo {
+  margin: 0 0 2rem;
+  color: var(--tinta-2);
+}
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.rotulo {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
+.campo input {
+  width: 100%;
+  padding: 0.45rem 0 0.35rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--tinta);
+  background: transparent;
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-variation-settings: 'opsz' 24;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: var(--sinal);
+}
+
+.campo[data-erro='true'] input {
+  border-color: var(--sinal);
+}
+
+.dica {
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+
+.erroCampo {
+  font-size: 0.82rem;
+  color: var(--sinal);
+}
+
+.erroGeral {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--sinal);
+  background: var(--sinal-fundo);
+  color: var(--tinta);
+  font-size: 0.9rem;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.primario {
+  padding: 0.8rem 1.6rem;
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: box-shadow 150ms;
+}
+
+.primario:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--sinal);
+}
+
+.primario:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.secundario {
+  padding: 0.8rem 1.2rem;
+  border: 1px solid var(--regua);
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.secundario:hover {
+  border-color: var(--tinta);
+}
+
+.link {
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+}
+
+.link a {
+  color: var(--tinta);
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
