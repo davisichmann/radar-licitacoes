@@ -10,7 +10,9 @@ export default defineConfig({
     // e não precisamos lidar com CORS.
     proxy: {
       '/api': {
-        target: 'http://localhost:3333',
+        // 127.0.0.1 e não localhost: no Windows, localhost tenta IPv6 primeiro e cada
+        // requisição perde ~200 ms até cair no IPv4.
+        target: 'http://127.0.0.1:3333',
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },

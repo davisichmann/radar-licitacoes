@@ -3,12 +3,15 @@ import { createDb } from './db/pool.js';
 import { buildApp } from './app.js';
 
 const env = loadEnv();
-const app = buildApp({ db: createDb(env.DATABASE_URL), logger: env.NODE_ENV !== 'test' });
+const db = createDb(env.DATABASE_URL);
+const app = buildApp({ db, logger: env.NODE_ENV !== 'test' });
 
-// Encerramento limpo: fecha conexões com o banco quando o processo recebe sinal de parada.
+// Encerramento limpo: para de aceitar requisições, espera as em andamento
+// terminarem e fecha as conexões com o banco.
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {
     await app.close();
+    await db.end();
     process.exit(0);
   });
 }
