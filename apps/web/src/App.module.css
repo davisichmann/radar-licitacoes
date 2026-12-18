@@ -1,0 +1,12 @@
+.pagina {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 0;
+}
+
+.rodape {
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--regua);
+  font-size: 0.75rem;
+  color: var(--tinta-3);
+}

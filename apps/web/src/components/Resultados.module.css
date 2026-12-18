@@ -1,0 +1,94 @@
+section[data-atualizando='true'] {
+  opacity: 0.55;
+  transition: opacity 200ms;
+}
+
+.resumo {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+}
+
+.resumo strong {
+  font-family: var(--fonte-numero);
+  color: var(--tinta);
+}
+
+.resumo em {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  color: var(--tinta);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+}
+
+.grupo {
+  margin-top: 2rem;
+}
+
+.tituloGrupo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: 1.7rem;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.tituloGrupo span {
+  font-family: var(--fonte-numero);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--tinta-3);
+}
+
+.grupo[data-faixa='hoje'] .tituloGrupo,
+.grupo[data-faixa='amanha'] .tituloGrupo {
+  color: var(--sinal);
+  border-color: var(--sinal);
+}
+
+.mais {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0 3rem;
+  font-family: var(--fonte-numero);
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+
+.mais button {
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--tinta);
+  background: transparent;
+  font-family: var(--fonte-texto);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.mais button:hover:not(:disabled) {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.mais button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}

@@ -1,0 +1,58 @@
+.esqueleto {
+  margin: 0;
+  padding: 0;
+}
+
+.esqueleto li {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 8.5rem 1fr 6rem;
+  gap: 1.5rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--regua);
+}
+
+.esqueleto span {
+  height: 1.1rem;
+  background: linear-gradient(90deg, var(--papel-escuro), var(--papel-claro), var(--papel-escuro));
+  background-size: 200% 100%;
+  animation: brilho 1.4s linear infinite;
+}
+
+.esqueleto span:first-child {
+  height: 2.4rem;
+}
+
+@keyframes brilho {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.aviso {
+  padding: 3rem 0;
+  max-width: 36rem;
+  color: var(--tinta-2);
+}
+
+.titulo {
+  margin: 0 0 0.5rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+  font-style: italic;
+  color: var(--tinta);
+}
+
+.detalhe {
+  font-family: var(--fonte-numero);
+  font-size: 0.85rem;
+}
+
+.aviso button {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+  cursor: pointer;
+}

@@ -1,0 +1,167 @@
+.masthead {
+  border-top: 6px solid var(--regua-forte);
+  padding-top: 0.35rem;
+}
+
+.masthead::before {
+  /* Filete duplo, como no cabeçalho de jornal */
+  content: '';
+  display: block;
+  border-top: 1px solid var(--regua-forte);
+  margin-bottom: 0.6rem;
+}
+
+.linhaEdicao {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.linhaEdicao span:first-child::first-letter {
+  text-transform: uppercase;
+}
+
+.fonte {
+  color: var(--tinta-3);
+}
+
+.titulo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0 1rem;
+  border-bottom: 1px solid var(--regua-forte);
+}
+
+.titulo h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  font-variation-settings: 'opsz' 72;
+  animation: surgir 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.titulo h1 em {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--tinta-2);
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: var(--tinta-2);
+  animation: surgir 700ms 150ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.contador strong {
+  font-family: var(--fonte-numero);
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--tinta);
+}
+
+.contadorCarregando {
+  font-style: italic;
+  color: var(--tinta-3);
+}
+
+.radar {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+
+.radar circle {
+  fill: none;
+  stroke: var(--tinta-3);
+  stroke-width: 0.8;
+}
+
+.radar .feixe {
+  fill: var(--sinal);
+  opacity: 0.22;
+  transform-origin: 16px 16px;
+  animation: varrer 3.2s linear infinite;
+}
+
+.radar .ponto {
+  fill: var(--sinal);
+  stroke: none;
+  animation: piscar 3.2s ease-in-out infinite;
+}
+
+.abas {
+  display: flex;
+  gap: 1.75rem;
+  border-bottom: 3px double var(--regua-forte);
+}
+
+.abas button {
+  position: relative;
+  padding: 0.7rem 0 0.55rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  transition: color 150ms;
+}
+
+.abas button:hover {
+  color: var(--tinta);
+}
+
+.abas button[aria-current='true'] {
+  color: var(--tinta);
+}
+
+.abas button[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: var(--sinal);
+}
+
+@keyframes varrer {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes piscar {
+  0%,
+  60%,
+  100% {
+    opacity: 0.15;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
