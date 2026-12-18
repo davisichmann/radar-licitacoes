@@ -15,3 +15,10 @@ export const criarConta = (dados: { nome: string; email: string; senha: string }
 export const sair = () => requisitar<void>('/auth/logout', { metodo: 'POST', corpo: {} });
 
 export const usuarioAtual = (signal?: AbortSignal) => requisitar<Usuario>('/auth/eu', { signal });
+
+/** Link "Não quero mais receber" dos e-mails: desliga o alerta por e-mail de todos os perfis. */
+export const descadastrar = (token: string) =>
+  requisitar<{ descadastrado: true; perfisAfetados: number }>(
+    `/alertas/descadastrar?t=${encodeURIComponent(token)}`,
+    { metodo: 'POST' },
+  );

@@ -51,3 +51,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Garante que a imagem de produção continua montando (o mesmo Dockerfile que o Railway usa).
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t radar .

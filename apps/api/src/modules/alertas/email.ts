@@ -5,6 +5,8 @@ export interface Email {
   assunto: string;
   html: string;
   texto: string;
+  /** Cabeçalhos extras, ex.: List-Unsubscribe. */
+  cabecalhos?: Record<string, string>;
 }
 
 /**
@@ -23,6 +25,7 @@ export function criarEnviadorSmtp(opcoes: { smtpUrl: string; remetente: string }
       html: email.html,
       // Versão em texto puro: alguns clientes e filtros de spam olham para ela.
       text: email.texto,
+      headers: email.cabecalhos,
     });
   };
 }

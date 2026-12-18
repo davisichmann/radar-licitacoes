@@ -1,0 +1,12 @@
+# O que não entra no "contexto" do docker build: deixa o build rápido e evita vazar segredos.
+**/node_modules
+**/dist
+**/coverage
+.env
+.env.*
+!.env.example
+.git
+.github
+.vscode
+*.log
+docs

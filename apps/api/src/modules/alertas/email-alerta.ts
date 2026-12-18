@@ -27,6 +27,8 @@ export interface DadosDoEmail {
   usuario: { nome: string; email: string };
   perfis: PerfilDoEmail[];
   appUrl: string;
+  /** Links de descadastro (página do site e endereço de um clique da API). */
+  descadastro: { pagina: string; umClique: string };
   agora?: Date;
 }
 
@@ -162,7 +164,8 @@ export function montarEmailDeAlerta(d: DadosDoEmail): Email {
 </table></td></tr>
 <tr><td style="padding:18px 28px 24px;background:${COR.papel};font:12px/1.6 ${SANS};color:${COR.tinta3}">
   Você recebe este resumo porque ativou o alerta por e-mail em seus perfis.
-  <a href="${escapar(`${d.appUrl}/perfis`)}" style="color:${COR.tinta2}">Gerenciar perfis e alertas</a>.<br>
+  <a href="${escapar(`${d.appUrl}/perfis`)}" style="color:${COR.tinta2}">Gerenciar perfis e alertas</a> ·
+  <a href="${escapar(d.descadastro.pagina)}" style="color:${COR.tinta2}">Não quero mais receber</a>.<br>
   Dados públicos do PNCP. Confira sempre o edital oficial antes de enviar sua proposta.
 </td></tr>
 </table></td></tr></table>
@@ -188,7 +191,19 @@ export function montarEmailDeAlerta(d: DadosDoEmail): Email {
     }),
     '',
     `Gerenciar perfis e alertas: ${d.appUrl}/perfis`,
+    `Não quero mais receber: ${d.descadastro.pagina}`,
   ].join('\n');
 
-  return { para: d.usuario.email, assunto, html, texto };
+  return {
+    para: d.usuario.email,
+    assunto,
+    html,
+    texto,
+    // Botão "Cancelar inscrição" do Gmail/Outlook. Exigido pelo Gmail e pelo Yahoo de quem
+    // envia em volume; sem ele, os e-mails tendem a ir para o spam.
+    cabecalhos: {
+      'List-Unsubscribe': `<${d.descadastro.umClique}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  };
 }

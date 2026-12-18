@@ -9,6 +9,7 @@ import {
   registrarAlertas,
   registrarFalha,
 } from './alertas-repository.js';
+import { linksDeDescadastro } from './descadastro.js';
 import { linkDaBusca, montarEmailDeAlerta } from './email-alerta.js';
 import type { EnviarEmail } from './email.js';
 
@@ -38,10 +39,12 @@ export async function executarAlertas(opcoes: {
   db: Queryable;
   enviar: EnviarEmail;
   appUrl: string;
+  /** Chave que assina os links de descadastro (a mesma da API). */
+  segredo: string;
   log: Pick<Logger, 'info' | 'warn' | 'error'>;
   agora?: Date;
 }): Promise<ResumoAlertas> {
-  const { db, enviar, appUrl, log } = opcoes;
+  const { db, enviar, appUrl, segredo, log } = opcoes;
 
   // ---- Fase 1: casar ----
   const perfis = await perfisComAlertaPorEmail(db);
@@ -71,6 +74,7 @@ export async function executarAlertas(opcoes: {
         linkBusca: linkPorPerfil.get(p.id) ?? `${appUrl}/perfis`,
       })),
       appUrl,
+      descadastro: linksDeDescadastro(appUrl, segredo, resumo.usuario.id),
       agora: opcoes.agora,
     });
     try {

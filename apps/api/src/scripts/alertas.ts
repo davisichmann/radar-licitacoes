@@ -5,6 +5,7 @@
 //   npm run alertas
 import { loadEnv } from '../config.js';
 import { createDb } from '../db/pool.js';
+import { comTrava, TRAVAS } from '../db/trava.js';
 import { criarLogger } from '../lib/logger.js';
 import { executarAlertas } from '../modules/alertas/alertas-job.js';
 import { criarEnviadorSmtp } from '../modules/alertas/email.js';
@@ -14,13 +15,12 @@ const log = criarLogger('alertas');
 const db = createDb(env.DATABASE_URL);
 
 try {
-  const resumo = await executarAlertas({
-    db,
-    enviar: criarEnviadorSmtp({ smtpUrl: env.SMTP_URL, remetente: env.EMAIL_REMETENTE }),
-    appUrl: env.APP_URL,
-    log,
-  });
-  log.info(resumo, 'alertas concluídos');
+  const enviar = criarEnviadorSmtp({ smtpUrl: env.SMTP_URL, remetente: env.EMAIL_REMETENTE });
+  const resumo = await comTrava(db, TRAVAS.alertas, (client) =>
+    executarAlertas({ db: client, enviar, appUrl: env.APP_URL, segredo: env.SEGREDO, log }),
+  );
+  if (resumo) log.info(resumo, 'alertas concluídos');
+  else log.warn({}, 'alertas já estão rodando no worker; tente de novo em instantes');
 } finally {
   await db.end();
 }
