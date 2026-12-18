@@ -4,7 +4,11 @@ import { buildApp } from './app.js';
 
 const env = loadEnv();
 const db = createDb(env.DATABASE_URL);
-const app = buildApp({ db, logger: env.NODE_ENV !== 'test' });
+const app = buildApp({
+  db,
+  logger: env.NODE_ENV !== 'test',
+  cookieSeguro: env.NODE_ENV === 'production',
+});
 
 // Encerramento limpo: para de aceitar requisições, espera as em andamento
 // terminarem e fecha as conexões com o banco.
