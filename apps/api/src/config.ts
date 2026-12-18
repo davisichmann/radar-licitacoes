@@ -6,6 +6,9 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(3333),
   DATABASE_URL: z.string().url(),
+  PNCP_BASE_URL: z.string().url().default('https://pncp.gov.br/api/consulta'),
+  // Padrão cron: minuto hora dia mês dia-da-semana. "15 * * * *" = todo minuto 15 de cada hora.
+  COLETA_CRON: z.string().default('15 * * * *'),
 });
 
 export type Env = z.infer<typeof envSchema>;
