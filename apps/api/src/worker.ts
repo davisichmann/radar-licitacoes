@@ -6,6 +6,8 @@ import { loadEnv } from './config.js';
 import { createDb } from './db/pool.js';
 import { hojeEmBrasilia, somarDias } from './lib/datas.js';
 import { criarLogger } from './lib/logger.js';
+import { executarAlertas } from './modules/alertas/alertas-job.js';
+import { criarEnviadorSmtp } from './modules/alertas/email.js';
 import { coletarPublicacoes } from './modules/editais/coletor.js';
 import { criarPncpClient } from './modules/editais/criar-pncp-client.js';
 
@@ -13,6 +15,7 @@ const env = loadEnv();
 const log = criarLogger('worker');
 const db = createDb(env.DATABASE_URL);
 const fonte = criarPncpClient(env);
+const enviar = criarEnviadorSmtp({ smtpUrl: env.SMTP_URL, remetente: env.EMAIL_REMETENTE });
 
 async function coletar() {
   // Ontem + hoje: o que foi publicado entre a última execução de ontem e a meia-noite
@@ -28,20 +31,46 @@ async function coletar() {
   }
 }
 
-const job = new Cron(env.COLETA_CRON, {
+async function alertar() {
+  log.info({}, 'alertas iniciados');
+  try {
+    const resumo = await executarAlertas({ db, enviar, appUrl: env.APP_URL, log });
+    log.info(resumo, 'alertas concluídos');
+  } catch (erro) {
+    log.error({ err: erro }, 'alertas falharam');
+  }
+}
+
+const jobColeta = new Cron(env.COLETA_CRON, {
   timezone: 'America/Sao_Paulo',
   // protect: se a coleta anterior ainda estiver rodando, pula esta execução em vez de rodar duas juntas.
   protect: () => log.warn({}, 'coleta anterior ainda em andamento; execução pulada'),
 });
+// Uma vez por dia: alerta é um resumo diário, e não uma notificação a cada edital.
+// Não roda ao subir o worker, senão cada reinício (deploy) mandaria e-mail fora de hora.
+const jobAlertas = new Cron(env.ALERTAS_CRON, {
+  timezone: 'America/Sao_Paulo',
+  protect: () => log.warn({}, 'alertas anteriores ainda em andamento; execução pulada'),
+});
 
-log.info({ cron: env.COLETA_CRON, proxima: job.nextRun() }, 'worker iniciado');
-job.schedule(coletar);
+log.info(
+  {
+    coleta: env.COLETA_CRON,
+    proximaColeta: jobColeta.nextRun(),
+    alertas: env.ALERTAS_CRON,
+    proximosAlertas: jobAlertas.nextRun(),
+  },
+  'worker iniciado',
+);
+jobColeta.schedule(coletar);
+jobAlertas.schedule(alertar);
 void coletar(); // roda uma vez ao subir, sem esperar o próximo horário
 
 for (const sinal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sinal, async () => {
     log.info({ sinal }, 'encerrando worker');
-    job.stop();
+    jobColeta.stop();
+    jobAlertas.stop();
     await db.end();
     process.exit(0);
   });

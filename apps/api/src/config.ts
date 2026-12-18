@@ -9,6 +9,11 @@ const envSchema = z.object({
   PNCP_BASE_URL: z.string().url().default('https://pncp.gov.br/api/consulta'),
   // Padrão cron: minuto hora dia mês dia-da-semana. "15 * * * *" = todo minuto 15 de cada hora.
   COLETA_CRON: z.string().default('15 * * * *'),
+  // smtp://usuario:senha@servidor:porta. Em dev aponta para o Mailpit.
+  SMTP_URL: z.string().url().default('smtp://localhost:1025'),
+  EMAIL_REMETENTE: z.string().default('Radar de Licitações <alertas@radar.local>'),
+  APP_URL: z.string().url().default('http://localhost:5173'),
+  ALERTAS_CRON: z.string().default('0 7 * * *'),
 });
 
 export type Env = z.infer<typeof envSchema>;

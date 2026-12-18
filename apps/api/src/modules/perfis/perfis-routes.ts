@@ -50,7 +50,11 @@ export function perfisRoutes(db: Queryable): FastifyPluginAsync {
       const dados = await validar({ nome: 'prévia', ...corpo }, reply);
       if (!dados) return reply;
       const sugestoes = (await obterCnaes(db, dados.cnaes)).flatMap((c) => c.sugestoes);
-      return buscarEditais(db, filtrosDoPerfil(dados, sugestoes));
+      const filtros = filtrosDoPerfil(dados, sugestoes);
+      // Sem termo (ex.: só um CNAE sem sugestões), o filtro casaria com TODOS os editais abertos.
+      if (!filtros.q)
+        return { itens: [], total: 0, pagina: 1, porPagina: filtros.porPagina, totalPaginas: 0 };
+      return buscarEditais(db, filtros);
     });
 
     app.get('/perfis', async (req) => ({ itens: await listarPerfis(db, usuarioLogado(req).id) }));

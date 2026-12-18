@@ -33,7 +33,7 @@ export interface ResultadoBusca {
   totalPaginas: number;
 }
 
-const COLUNAS_RESUMO = `
+export const COLUNAS_RESUMO = `
   id, numero_controle_pncp, objeto, orgao_cnpj, orgao_razao_social, ano_compra,
   sequencial_compra, uf, municipio_nome, modalidade_id, modalidade_nome, situacao_nome,
   valor_estimado::float8 AS valor_estimado, srp, data_publicacao, data_abertura_proposta,
@@ -48,10 +48,17 @@ const ORDENACAO: Record<FiltrosBusca['ordenar'], string> = {
   valor: 'valor_estimado DESC NULLS LAST, id',
 };
 
-export async function buscarEditais(db: Queryable, f: FiltrosBusca): Promise<ResultadoBusca> {
-  // Montagem dinâmica e SEGURA: o texto do usuário nunca entra na string do SQL,
-  // só nos parâmetros ($1, $2...). Isso impede SQL injection.
-  const params: unknown[] = [];
+/**
+ * Monta o filtro da busca em SQL. Exportado à parte porque os alertas usam exatamente
+ * as mesmas condições (mesma regra, mesmo resultado que a busca e a prévia).
+ *
+ * Montagem dinâmica e SEGURA: o texto do usuário nunca entra na string do SQL,
+ * só nos parâmetros ($1, $2...). Isso impede SQL injection.
+ */
+export function montarFiltro(
+  f: Omit<FiltrosBusca, 'pagina' | 'porPagina' | 'ordenar'>,
+  params: unknown[] = [],
+) {
   const param = (valor: unknown) => {
     params.push(valor);
     return `$${params.length}`;
@@ -80,7 +87,17 @@ export async function buscarEditais(db: Queryable, f: FiltrosBusca): Promise<Res
 
   if (f.abertos) condicoes.push(`situacao_id = 1 AND data_encerramento_proposta > now()`);
 
-  const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
+  return {
+    /** Vai no FROM: "FROM editais, ${origem}" deixa a consulta disponível pelo nome. */
+    origem: `(SELECT ${consulta} AS consulta) AS c`,
+    where: condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '',
+    params,
+    param,
+  };
+}
+
+export async function buscarEditais(db: Queryable, f: FiltrosBusca): Promise<ResultadoBusca> {
+  const { origem, where, params, param } = montarFiltro(f);
   const limite = param(f.porPagina);
   const deslocamento = param((f.pagina - 1) * f.porPagina);
 
@@ -89,7 +106,7 @@ export async function buscarEditais(db: Queryable, f: FiltrosBusca): Promise<Res
   // devolve a página e o total.
   const { rows } = await db.query<LinhaEdital & { total: string }>(
     `SELECT ${COLUNAS_RESUMO}, count(*) OVER () AS total
-       FROM editais, (SELECT ${consulta} AS consulta) AS c
+       FROM editais, ${origem}
        ${where}
       ORDER BY ${ORDENACAO[f.ordenar]}
       LIMIT ${limite} OFFSET ${deslocamento}`,
@@ -100,7 +117,7 @@ export async function buscarEditais(db: Queryable, f: FiltrosBusca): Promise<Res
   if (!rows.length && f.pagina > 1) {
     // Página além do fim: não veio linha para carregar o total, então contamos à parte.
     const contagem = await db.query<{ total: string }>(
-      `SELECT count(*) AS total FROM editais, (SELECT ${consulta} AS consulta) AS c ${where}`,
+      `SELECT count(*) AS total FROM editais, ${origem} ${where}`,
       params.slice(0, -2),
     );
     total = Number(contagem.rows[0]!.total);
@@ -133,7 +150,7 @@ export async function buscarEditalPorId(db: Queryable, id: number): Promise<Edit
   };
 }
 
-interface LinhaEdital {
+export interface LinhaEdital {
   id: string; // bigint chega como string: pode passar do limite seguro de number em JS
   numero_controle_pncp: string;
   objeto: string;
@@ -160,7 +177,7 @@ interface LinhaDetalhe {
   data_atualizacao_pncp: Date;
 }
 
-function paraResumo(l: LinhaEdital): EditalResumo {
+export function paraResumo(l: LinhaEdital): EditalResumo {
   return {
     id: Number(l.id),
     numeroControlePncp: l.numero_controle_pncp,

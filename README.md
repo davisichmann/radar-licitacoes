@@ -9,7 +9,7 @@ Pré-requisitos: Node 22+, Docker Desktop aberto.
 ```bash
 npm install
 cp .env.example .env     # só na primeira vez
-npm run db:up            # sobe o Postgres no Docker (porta 5433)
+npm run db:up            # sobe o Postgres (porta 5433) e o Mailpit (e-mails de teste em :8025)
 npm run db:migrate       # cria/atualiza as tabelas
 npm run cnaes:importar   # carrega a lista de CNAEs do IBGE (uma vez)
 npm run dev              # API em :3333 e front em :5173
@@ -30,6 +30,7 @@ npm run coletar -- 2026-12-14   # traz os editais de um dia do PNCP
 | `npm run coletar -- AAAA-MM-DD [AAAA-MM-DD]` | coleta manual do PNCP para um dia ou período                                     |
 | `npm run dev:worker`                         | worker que coleta do PNCP de hora em hora                                        |
 | `npm run cnaes:importar`                     | importa as 1.332 subclasses CNAE da API do IBGE, com sugestões de palavras-chave |
+| `npm run alertas`                            | roda agora o job de alertas (no worker ele roda todo dia às 7h)                  |
 
 ## Estrutura
 
@@ -63,6 +64,17 @@ apps/web             React + Vite
 | `/entrar`, `/criar-conta`     | login e cadastro                                                                                              |
 | `/perfis`                     | perfis salvos (exige login)                                                                                   |
 | `/perfis/novo`, `/perfis/:id` | editor de perfil: CNAE com sugestões de palavras-chave, estados, modalidades, faixa de valor e prévia ao vivo |
+
+## Alertas por e-mail
+
+O worker (`npm run dev:worker`) roda os alertas uma vez por dia (`ALERTAS_CRON`, padrão 7h). Em duas fases:
+
+1. **Casar:** para cada perfil ativo com alerta por e-mail, grava em `alertas` (status `pendente`) os editais abertos que casam e ainda não foram avisados. A regra é a mesma da busca e da prévia (`filtrosDoPerfil`).
+2. **Enviar:** junta os pendentes por usuário e manda **um** e-mail por pessoa, com até 10 editais por perfil (os de prazo mais próximo) e um link para ver o resto no site.
+
+Se o envio falhar, o alerta continua pendente e sai na execução seguinte (até 3 tentativas). Alertas cujo edital fechou, ou cujo perfil foi pausado, viram `descartado`. A restrição `UNIQUE (perfil_id, edital_id, canal)` garante que o mesmo edital nunca é avisado duas vezes.
+
+Em desenvolvimento, os e-mails vão para o [Mailpit](http://localhost:8025): nada sai para a internet. Em produção, basta apontar `SMTP_URL` para um provedor (SES, Resend, Brevo...).
 
 ## Testes
 
