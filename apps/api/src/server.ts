@@ -1,5 +1,5 @@
 import { loadEnv } from './config.js';
-import { createDb } from './db.js';
+import { createDb } from './db/pool.js';
 import { buildApp } from './app.js';
 
 const env = loadEnv();
