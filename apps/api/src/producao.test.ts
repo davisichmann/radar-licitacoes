@@ -66,14 +66,22 @@ describe('configuração de produção', () => {
   });
 
   it('recusa subir com os padrões de desenvolvimento', () => {
-    expect(() => loadEnv(base)).toThrow(
-      /APP_URL[\s\S]*SEGREDO[\s\S]*SMTP_URL[\s\S]*EMAIL_REMETENTE/,
-    );
+    expect(() => loadEnv(base)).toThrow(/APP_URL[\s\S]*SEGREDO/);
     expect(() => loadEnv({ ...completa, APP_URL: 'http://radar.exemplo.com.br' })).toThrow(/https/);
+    expect(() => loadEnv({ ...completa, SMTP_URL: 'smtp://localhost:1025' })).toThrow(/SMTP_URL/);
+    expect(() => loadEnv({ ...completa, EMAIL_REMETENTE: 'Radar <alertas@radar.local>' })).toThrow(
+      /EMAIL_REMETENTE/,
+    );
+  });
+
+  it('sem SMTP_URL, sobe com os alertas por e-mail desligados (vazio conta como ausente)', () => {
+    const semEmail = { ...completa, SMTP_URL: undefined, EMAIL_REMETENTE: undefined };
+    expect(loadEnv(semEmail).SMTP_URL).toBeUndefined();
+    expect(loadEnv({ ...semEmail, SMTP_URL: '' }).SMTP_URL).toBeUndefined();
   });
 
   it('em desenvolvimento, os padrões continuam valendo', () => {
-    expect(() => loadEnv({ DATABASE_URL: base.DATABASE_URL })).not.toThrow();
+    expect(loadEnv({ DATABASE_URL: base.DATABASE_URL }).SMTP_URL).toBe('smtp://localhost:1025');
   });
 });
 

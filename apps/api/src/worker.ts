@@ -8,7 +8,7 @@ import { comTrava, TRAVAS } from './db/trava.js';
 import { hojeEmBrasilia, somarDias } from './lib/datas.js';
 import { criarLogger } from './lib/logger.js';
 import { executarAlertas } from './modules/alertas/alertas-job.js';
-import { criarEnviadorSmtp } from './modules/alertas/email.js';
+import { criarEnviadorSmtp, type EnviarEmail } from './modules/alertas/email.js';
 import { coletarPublicacoes } from './modules/editais/coletor.js';
 import { criarPncpClient } from './modules/editais/criar-pncp-client.js';
 
@@ -16,7 +16,6 @@ const env = loadEnv();
 const log = criarLogger('worker');
 const db = createDb(env.DATABASE_URL);
 const fonte = criarPncpClient(env);
-const enviar = criarEnviadorSmtp({ smtpUrl: env.SMTP_URL, remetente: env.EMAIL_REMETENTE });
 
 async function coletar() {
   // Ontem + hoje: o que foi publicado entre a última execução de ontem e a meia-noite
@@ -32,7 +31,7 @@ async function coletar() {
   }
 }
 
-async function alertar() {
+async function alertar(enviar: EnviarEmail) {
   log.info({}, 'alertas iniciados');
   try {
     // A trava protege contra dois workers ao mesmo tempo (ex.: durante um deploy, o velho
@@ -54,29 +53,38 @@ const jobColeta = new Cron(env.COLETA_CRON, {
 });
 // Uma vez por dia: alerta é um resumo diário, e não uma notificação a cada edital.
 // Não roda ao subir o worker, senão cada reinício (deploy) mandaria e-mail fora de hora.
-const jobAlertas = new Cron(env.ALERTAS_CRON, {
-  timezone: 'America/Sao_Paulo',
-  protect: () => log.warn({}, 'alertas anteriores ainda em andamento; execução pulada'),
-});
+// Sem SMTP_URL (produção antes de configurar o e-mail), os alertas nem são agendados:
+// melhor não registrar nada do que marcar alertas como "falhou" por falta de servidor.
+const smtpUrl = env.SMTP_URL;
+const jobAlertas = smtpUrl
+  ? new Cron(env.ALERTAS_CRON, {
+      timezone: 'America/Sao_Paulo',
+      protect: () => log.warn({}, 'alertas anteriores ainda em andamento; execução pulada'),
+    })
+  : null;
+if (!smtpUrl) log.warn({}, 'SMTP_URL não configurada: alertas por e-mail desligados');
 
 log.info(
   {
     coleta: env.COLETA_CRON,
     proximaColeta: jobColeta.nextRun(),
-    alertas: env.ALERTAS_CRON,
-    proximosAlertas: jobAlertas.nextRun(),
+    alertas: jobAlertas ? env.ALERTAS_CRON : 'desligados',
+    proximosAlertas: jobAlertas?.nextRun() ?? null,
   },
   'worker iniciado',
 );
 jobColeta.schedule(coletar);
-jobAlertas.schedule(alertar);
+if (jobAlertas && smtpUrl) {
+  const enviar = criarEnviadorSmtp({ smtpUrl, remetente: env.EMAIL_REMETENTE });
+  jobAlertas.schedule(() => alertar(enviar));
+}
 void coletar(); // roda uma vez ao subir, sem esperar o próximo horário
 
 for (const sinal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sinal, async () => {
     log.info({ sinal }, 'encerrando worker');
     jobColeta.stop();
-    jobAlertas.stop();
+    jobAlertas?.stop();
     await db.end();
     process.exit(0);
   });

@@ -1,6 +1,14 @@
 # Deploy: Railway + domínio próprio + Resend
 
-Como o Radar roda em produção e como colocar no ar do zero. Siga na ordem: cada parte depende da anterior.
+Como o Radar roda em produção e como colocar no ar do zero.
+
+**Dois caminhos:**
+
+- **Site primeiro** (mais rápido): pule direto para a parte 3 (Railway), use o endereço grátis `*.up.railway.app`
+  como `APP_URL` e **não** defina `SMTP_URL` nem `EMAIL_REMETENTE`. O site e a coleta funcionam; os alertas por
+  e-mail ficam desligados (o worker avisa no log). Depois faça as partes 1 e 2, troque o `APP_URL` pelo domínio
+  e acrescente as duas variáveis de e-mail.
+- **Tudo de uma vez**: siga na ordem, porque cada parte depende da anterior.
 
 ## Como fica
 
@@ -59,14 +67,14 @@ e-mail e **DMARC** diz o que fazer quando a checagem falha. Sem eles, os alertas
 
 Nos **dois serviços** (web e worker), em **Variables → Raw Editor**, cole as variáveis abaixo (o mesmo conteúdo nos dois):
 
-| Variável          | Valor                                                                          |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `NODE_ENV`        | `production`                                                                   |
-| `DATABASE_URL`    | `${{Postgres.DATABASE_URL}}` (referência ao banco do próprio Railway)          |
-| `APP_URL`         | `https://seudominio.com.br`                                                    |
-| `SEGREDO`         | gere com `node -e "console.log(crypto.randomBytes(32).toString('base64url'))"` |
-| `SMTP_URL`        | `smtps://resend:SUA_CHAVE_re_...@smtp.resend.com:465`                          |
-| `EMAIL_REMETENTE` | `Radar de Licitações <alertas@seudominio.com.br>`                              |
+| Variável          | Valor                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| `NODE_ENV`        | `production`                                                                        |
+| `DATABASE_URL`    | `${{Postgres.DATABASE_URL}}` (referência ao banco do próprio Railway)               |
+| `APP_URL`         | `https://seudominio.com.br`                                                         |
+| `SEGREDO`         | gere com `node -e "console.log(crypto.randomBytes(32).toString('base64url'))"`      |
+| `SMTP_URL`        | `smtps://resend:SUA_CHAVE_re_...@smtp.resend.com:465` (sem ela: alertas desligados) |
+| `EMAIL_REMETENTE` | `Radar de Licitações <alertas@seudominio.com.br>` (só com `SMTP_URL`)               |
 
 Opcionais (já têm padrão): `COLETA_CRON` (`15 * * * *`) e `ALERTAS_CRON` (`0 7 * * *`), em horário de Brasília.
 

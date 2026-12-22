@@ -12,10 +12,18 @@ import { criarEnviadorSmtp } from '../modules/alertas/email.js';
 
 const env = loadEnv();
 const log = criarLogger('alertas');
+if (!env.SMTP_URL) {
+  log.error(
+    {},
+    'SMTP_URL não configurada: configure o provedor de e-mail antes de rodar os alertas',
+  );
+  process.exit(1);
+}
+const smtpUrl = env.SMTP_URL;
 const db = createDb(env.DATABASE_URL);
 
 try {
-  const enviar = criarEnviadorSmtp({ smtpUrl: env.SMTP_URL, remetente: env.EMAIL_REMETENTE });
+  const enviar = criarEnviadorSmtp({ smtpUrl, remetente: env.EMAIL_REMETENTE });
   const resumo = await comTrava(db, TRAVAS.alertas, (client) =>
     executarAlertas({ db: client, enviar, appUrl: env.APP_URL, segredo: env.SEGREDO, log }),
   );
