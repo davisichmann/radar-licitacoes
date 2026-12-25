@@ -1,11 +1,12 @@
 import { Link, useNavigate } from 'react-router';
 import { useTotalAbertos } from '../hooks/useEditais';
+import { useResumoNovidades } from '../hooks/useNovidades';
 import { useSair, useSessao } from '../hooks/useSessao';
 import { formatarDataPorExtenso } from '../lib/formatos';
 import type { Aba } from '../hooks/useEstadoNaUrl';
 import styles from './Masthead.module.css';
 
-export type Secao = Aba | 'perfis' | 'conta';
+export type Secao = Aba | 'novidades' | 'perfis' | 'conta';
 
 interface Props {
   secao: Secao;
@@ -18,6 +19,7 @@ const numero = new Intl.NumberFormat('pt-BR');
 export function Masthead({ secao, onTrocarAba }: Props) {
   const navegar = useNavigate();
   const totalAbertos = useTotalAbertos().data;
+  const naoVistas = useResumoNovidades().data?.naoVistas ?? 0;
   const irPara = (aba: Aba) =>
     onTrocarAba ? onTrocarAba(aba) : navegar(aba === 'prazos' ? '/?aba=prazos' : '/');
 
@@ -53,6 +55,18 @@ export function Masthead({ secao, onTrocarAba }: Props) {
           </button>
           <button type="button" aria-current={secao === 'prazos'} onClick={() => irPara('prazos')}>
             Painel de prazos
+          </button>
+          <button
+            type="button"
+            aria-current={secao === 'novidades'}
+            onClick={() => navegar('/novidades')}
+          >
+            Novidades
+            {naoVistas > 0 && (
+              <span className={styles.contagem} aria-label={`, ${naoVistas} não vistas`}>
+                {naoVistas > 99 ? '99+' : naoVistas}
+              </span>
+            )}
           </button>
           <button
             type="button"

@@ -8,6 +8,7 @@ import {
   previaDoPerfil,
   type DadosPerfil,
 } from '../api/perfis';
+import { CHAVE_NOVIDADES } from './useNovidades';
 
 const CHAVE = ['perfis'];
 
@@ -15,13 +16,20 @@ export function usePerfis() {
   return useQuery({ queryKey: CHAVE, queryFn: ({ signal }) => listarPerfis(signal) });
 }
 
-/** Criar ou atualizar: depois de salvar, a lista é recarregada da API (fonte da verdade). */
+/**
+ * Criar ou atualizar: depois de salvar, a lista é recarregada da API (fonte da verdade).
+ * As novidades também: a API recalcula as do perfil ao salvar.
+ */
 export function useSalvarPerfil(id: number | null) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (dados: DadosPerfil) =>
       id === null ? criarPerfil(dados) : atualizarPerfil(id, dados),
-    onSuccess: () => qc.invalidateQueries({ queryKey: CHAVE }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: CHAVE }),
+        qc.invalidateQueries({ queryKey: CHAVE_NOVIDADES }),
+      ]),
   });
 }
 
@@ -29,7 +37,11 @@ export function useExcluirPerfil() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: excluirPerfil,
-    onSuccess: () => qc.invalidateQueries({ queryKey: CHAVE }),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: CHAVE }),
+        qc.invalidateQueries({ queryKey: CHAVE_NOVIDADES }),
+      ]),
   });
 }
 

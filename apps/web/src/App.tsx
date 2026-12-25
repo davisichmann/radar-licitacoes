@@ -6,9 +6,10 @@ import { EditarPerfil } from './pages/EditarPerfil';
 import { Entrar } from './pages/Entrar';
 import { MeusPerfis } from './pages/MeusPerfis';
 import { NaoEncontrada } from './pages/NaoEncontrada';
+import { Novidades } from './pages/Novidades';
 import { TelaBusca } from './pages/TelaBusca';
 
-/** Mapa de páginas do app. A busca é pública; perfis exigem login. */
+/** Mapa de páginas do app. A busca é pública; novidades e perfis exigem login. */
 export function App() {
   return (
     <BrowserRouter>
@@ -18,6 +19,7 @@ export function App() {
         <Route path="/criar-conta" element={<CriarConta />} />
         <Route path="/descadastrar" element={<Descadastrar />} />
         <Route element={<ExigirLogin />}>
+          <Route path="/novidades" element={<Novidades />} />
           <Route path="/perfis" element={<MeusPerfis />} />
           <Route path="/perfis/novo" element={<EditarPerfil />} />
           <Route path="/perfis/:id" element={<EditarPerfil />} />

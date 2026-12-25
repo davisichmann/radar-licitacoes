@@ -1,0 +1,162 @@
+.pagina {
+  padding: 2.5rem 0 1rem;
+}
+
+.topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.5rem;
+  border-bottom: 3px double var(--regua-forte);
+}
+
+.titulo {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2.4rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.totalNovas {
+  font-family: var(--fonte-numero);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--tinta-3);
+}
+
+.subtitulo {
+  max-width: 38rem;
+  margin: 0.5rem 0 0;
+  color: var(--tinta-2);
+}
+
+.marcarTodas {
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--tinta);
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+
+.marcarTodas:hover:not(:disabled) {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.marcarTodas:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* Filtro por perfil: uma régua de "editorias", como as seções de um jornal. */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.filtros button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--regua);
+  background: var(--papel-claro);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background 150ms;
+}
+
+.filtros button:hover {
+  border-color: var(--tinta);
+}
+
+.filtros button[aria-pressed='true'] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.filtros button[data-pausado='true'] {
+  font-style: italic;
+  color: var(--tinta-3);
+}
+
+.filtros button[data-pausado='true'][aria-pressed='true'] {
+  color: var(--papel);
+}
+
+.contagem {
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  background: var(--sinal);
+  color: var(--papel-claro);
+  font-family: var(--fonte-numero);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+}
+
+.vazio {
+  max-width: 34rem;
+  margin: 2.5rem 0;
+  padding: 2rem;
+  border: 1px dashed var(--tinta-3);
+}
+
+.vazio p {
+  margin: 0 0 1.25rem;
+  color: var(--tinta-2);
+}
+
+.vazio p:last-child {
+  margin-bottom: 0;
+}
+
+.vazio .vazioTitulo {
+  margin-bottom: 0.5rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  color: var(--tinta);
+}
+
+.criar {
+  display: inline-block;
+  padding: 0.75rem 1.3rem;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: box-shadow 150ms;
+}
+
+.criar:hover {
+  box-shadow: 4px 4px 0 var(--sinal);
+}

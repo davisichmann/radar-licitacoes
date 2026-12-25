@@ -10,6 +10,7 @@ import { descadastroRoutes } from './modules/alertas/descadastro-routes.js';
 import { authRoutes } from './modules/auth/auth-routes.js';
 import { cnaesRoutes } from './modules/cnaes/cnaes-routes.js';
 import { editaisRoutes } from './modules/editais/editais-routes.js';
+import { novidadesRoutes } from './modules/novidades/novidades-routes.js';
 import { perfisRoutes } from './modules/perfis/perfis-routes.js';
 
 // Mensagens de validação em português (ex.: "Número muito pequeno: esperado >= 0").
@@ -90,6 +91,7 @@ export function buildApp({
       api.register(editaisRoutes(db));
       api.register(authRoutes(db, { cookieSeguro, limiteTentativas }));
       api.register(perfisRoutes(db));
+      api.register(novidadesRoutes(db));
       api.register(cnaesRoutes(db));
       api.register(descadastroRoutes(db, segredo));
     },

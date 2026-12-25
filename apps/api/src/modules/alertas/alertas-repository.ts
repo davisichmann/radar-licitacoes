@@ -1,6 +1,5 @@
 import type { Queryable } from '../../db/queryable.js';
 import type { FiltrosBusca } from '../editais/busca/busca-schema.js';
-import type { DadosPerfil } from '../perfis/perfil-schema.js';
 import {
   COLUNAS_RESUMO,
   montarFiltro,
@@ -11,55 +10,6 @@ import {
 
 /** Depois de tantas tentativas sem conseguir enviar, o alerta é dado como falho. */
 export const MAX_TENTATIVAS = 3;
-
-export interface PerfilParaAlertar {
-  id: number;
-  usuarioId: number;
-  nome: string;
-  palavrasChave: string[];
-  ufs: DadosPerfil['ufs'];
-  modalidades: number[];
-  valorMinimo: number | null;
-  valorMaximo: number | null;
-  sugestoesDosCnaes: string[];
-}
-
-/** Perfis que querem alerta por e-mail, já com as sugestões dos CNAEs (usadas se não houver palavras-chave). */
-export async function perfisComAlertaPorEmail(db: Queryable): Promise<PerfilParaAlertar[]> {
-  const { rows } = await db.query<{
-    id: string;
-    usuario_id: string;
-    nome: string;
-    palavras_chave: string[];
-    ufs: DadosPerfil['ufs'];
-    modalidades: number[];
-    valor_minimo: number | null;
-    valor_maximo: number | null;
-    sugestoes: string[];
-  }>(
-    `SELECT p.id, p.usuario_id, p.nome, p.palavras_chave, p.ufs::text[] AS ufs, p.modalidades,
-            p.valor_minimo::float8 AS valor_minimo, p.valor_maximo::float8 AS valor_maximo,
-            coalesce((SELECT array_agg(sug.termo ORDER BY pc.ordem, sug.ordem)
-                        FROM unnest(p.cnaes) WITH ORDINALITY AS pc(codigo, ordem)
-                        JOIN cnaes c ON c.codigo = pc.codigo,
-                             unnest(c.sugestoes) WITH ORDINALITY AS sug(termo, ordem)),
-                     '{}') AS sugestoes
-       FROM perfis p
-      WHERE p.ativo AND p.alerta_email
-      ORDER BY p.id`,
-  );
-  return rows.map((r) => ({
-    id: Number(r.id),
-    usuarioId: Number(r.usuario_id),
-    nome: r.nome,
-    palavrasChave: r.palavras_chave,
-    ufs: r.ufs,
-    modalidades: r.modalidades,
-    valorMinimo: r.valor_minimo,
-    valorMaximo: r.valor_maximo,
-    sugestoesDosCnaes: r.sugestoes,
-  }));
-}
 
 /**
  * Registra como "pendente" todo edital que casa com o perfil e ainda não foi avisado.

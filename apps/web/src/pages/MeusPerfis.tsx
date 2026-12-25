@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { MODALIDADES } from '../api/editais';
 import type { Perfil } from '../api/perfis';
 import { Pagina } from '../components/Pagina';
+import { useResumoNovidades } from '../hooks/useNovidades';
 import { useExcluirPerfil, usePerfis } from '../hooks/usePerfis';
 import { formatarMoedaCompacta } from '../lib/formatos';
 import styles from './MeusPerfis.module.css';
@@ -16,6 +17,7 @@ function faixaDeValor(p: Perfil) {
 
 function CartaoPerfil({ perfil, indice }: { perfil: Perfil; indice: number }) {
   const excluir = useExcluirPerfil();
+  const novidades = useResumoNovidades().data?.perfis.find((p) => p.id === perfil.id);
   const termos = [...perfil.palavrasChave, ...perfil.cnaes.map((c) => `CNAE ${c.codigoFormatado}`)];
   const modalidades = perfil.modalidades.length
     ? perfil.modalidades.map((id) => MODALIDADES.find((m) => m.id === id)?.nome ?? id).join(', ')
@@ -64,6 +66,12 @@ function CartaoPerfil({ perfil, indice }: { perfil: Perfil; indice: number }) {
       </dl>
 
       <div className={styles.acoes}>
+        <Link to={`/novidades?perfil=${perfil.id}`} className={styles.editar}>
+          Novidades
+          {novidades && novidades.naoVistas > 0 && (
+            <span className={styles.novas}> · {novidades.naoVistas} novas</span>
+          )}
+        </Link>
         <Link to={`/perfis/${perfil.id}`} className={styles.editar}>
           Editar
         </Link>
