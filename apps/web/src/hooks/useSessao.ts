@@ -49,6 +49,7 @@ export function useSair() {
       // Dados de um usuário não ficam para o próximo.
       qc.removeQueries({ queryKey: ['perfis'] });
       qc.removeQueries({ queryKey: ['novidades'] });
+      qc.removeQueries({ queryKey: ['salvos'] });
     },
   });
 }

@@ -7,6 +7,7 @@ import {
   formatarMoeda,
   suavizarCaixaAlta,
 } from '../lib/formatos';
+import { BotaoAcompanhar } from './BotaoAcompanhar';
 import { Erro } from './Estados';
 import { Prazo } from './Prazo';
 import styles from './DetalheEdital.module.css';
@@ -121,6 +122,7 @@ export function DetalheEdital({ id, onFechar }: Props) {
               >
                 Ver edital no PNCP ↗
               </a>
+              <BotaoAcompanhar edital={e} />
               {e.linkSistemaOrigem && (
                 <a href={e.linkSistemaOrigem} target="_blank" rel="noopener noreferrer">
                   Sistema de origem ↗

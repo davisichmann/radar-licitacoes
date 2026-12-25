@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { ExigirLogin } from './components/ExigirLogin';
+import { Acompanhando } from './pages/Acompanhando';
 import { CriarConta } from './pages/CriarConta';
 import { Descadastrar } from './pages/Descadastrar';
 import { EditarPerfil } from './pages/EditarPerfil';
@@ -20,6 +21,7 @@ export function App() {
         <Route path="/descadastrar" element={<Descadastrar />} />
         <Route element={<ExigirLogin />}>
           <Route path="/novidades" element={<Novidades />} />
+          <Route path="/acompanhando" element={<Acompanhando />} />
           <Route path="/perfis" element={<MeusPerfis />} />
           <Route path="/perfis/novo" element={<EditarPerfil />} />
           <Route path="/perfis/:id" element={<EditarPerfil />} />

@@ -160,3 +160,25 @@
 .criar:hover {
   box-shadow: 4px 4px 0 var(--sinal);
 }
+
+/* Acompanhando: limpar os que não recebem mais proposta, no título do bloco. */
+.limpar {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--fonte-texto);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--tinta-3);
+  cursor: pointer;
+}
+
+.limpar:hover:not(:disabled) {
+  color: var(--sinal);
+}
