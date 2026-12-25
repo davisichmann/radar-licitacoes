@@ -117,3 +117,58 @@ export async function excluirPerfil(db: Queryable, usuarioId: number, id: number
   ]);
   return rowCount === 1;
 }
+
+export interface PerfilParaCasar {
+  id: number;
+  usuarioId: number;
+  nome: string;
+  palavrasChave: string[];
+  ufs: DadosPerfil['ufs'];
+  modalidades: number[];
+  valorMinimo: number | null;
+  valorMaximo: number | null;
+  alertaEmail: boolean;
+  sugestoesDosCnaes: string[];
+}
+
+/**
+ * Perfis ativos de todos os usuários, já com as sugestões dos CNAEs (usadas se não houver
+ * palavras-chave). É a entrada do casamento: das novidades no site e dos alertas por e-mail.
+ */
+export async function perfisAtivos(db: Queryable): Promise<PerfilParaCasar[]> {
+  const { rows } = await db.query<{
+    id: string;
+    usuario_id: string;
+    nome: string;
+    palavras_chave: string[];
+    ufs: DadosPerfil['ufs'];
+    modalidades: number[];
+    valor_minimo: number | null;
+    valor_maximo: number | null;
+    alerta_email: boolean;
+    sugestoes: string[];
+  }>(
+    `SELECT p.id, p.usuario_id, p.nome, p.palavras_chave, p.ufs::text[] AS ufs, p.modalidades,
+            p.valor_minimo::float8 AS valor_minimo, p.valor_maximo::float8 AS valor_maximo, p.alerta_email,
+            coalesce((SELECT array_agg(sug.termo ORDER BY pc.ordem, sug.ordem)
+                        FROM unnest(p.cnaes) WITH ORDINALITY AS pc(codigo, ordem)
+                        JOIN cnaes c ON c.codigo = pc.codigo,
+                             unnest(c.sugestoes) WITH ORDINALITY AS sug(termo, ordem)),
+                     '{}') AS sugestoes
+       FROM perfis p
+      WHERE p.ativo
+      ORDER BY p.id`,
+  );
+  return rows.map((r) => ({
+    id: Number(r.id),
+    usuarioId: Number(r.usuario_id),
+    nome: r.nome,
+    palavrasChave: r.palavras_chave,
+    ufs: r.ufs,
+    modalidades: r.modalidades,
+    valorMinimo: r.valor_minimo,
+    valorMaximo: r.valor_maximo,
+    alertaEmail: r.alerta_email,
+    sugestoesDosCnaes: r.sugestoes,
+  }));
+}

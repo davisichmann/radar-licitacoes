@@ -190,6 +190,18 @@
   color: var(--tinta);
 }
 
+/* Número de novidades não vistas: pequeno, em vermelho-sinal, encostado no rótulo. */
+.contagem {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  background: var(--sinal);
+  color: var(--papel-claro);
+  font-family: var(--fonte-numero);
+  font-size: 0.68rem;
+  letter-spacing: 0;
+  vertical-align: 0.1em;
+}
+
 .abas button[aria-current='true']::after {
   content: '';
   position: absolute;

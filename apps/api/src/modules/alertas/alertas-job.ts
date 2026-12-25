@@ -1,11 +1,11 @@
 import type { Logger } from 'pino';
 import type { Queryable } from '../../db/queryable.js';
 import { filtrosDoPerfil } from '../perfis/perfil-busca.js';
+import { perfisAtivos } from '../perfis/perfis-repository.js';
 import {
   descartarAlertasVencidos,
   marcarEnviados,
   pendentesPorUsuario,
-  perfisComAlertaPorEmail,
   registrarAlertas,
   registrarFalha,
 } from './alertas-repository.js';
@@ -47,7 +47,7 @@ export async function executarAlertas(opcoes: {
   const { db, enviar, appUrl, segredo, log } = opcoes;
 
   // ---- Fase 1: casar ----
-  const perfis = await perfisComAlertaPorEmail(db);
+  const perfis = (await perfisAtivos(db)).filter((p) => p.alertaEmail);
   const linkPorPerfil = new Map<number, string>();
   let alertasNovos = 0;
   for (const perfil of perfis) {

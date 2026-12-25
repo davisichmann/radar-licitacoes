@@ -11,6 +11,7 @@ import { executarAlertas } from './modules/alertas/alertas-job.js';
 import { criarEnviadorSmtp, type EnviarEmail } from './modules/alertas/email.js';
 import { coletarPublicacoes } from './modules/editais/coletor.js';
 import { criarPncpClient } from './modules/editais/criar-pncp-client.js';
+import { casarNovidades } from './modules/novidades/novidades-job.js';
 
 const env = loadEnv();
 const log = criarLogger('worker');
@@ -28,6 +29,13 @@ async function coletar() {
     log.info(resumo, 'coleta concluída');
   } catch (erro) {
     log.error({ err: erro }, 'coleta falhou');
+  }
+  // Mesmo se a coleta falhar no meio, o que já entrou no banco pode virar novidade.
+  try {
+    const resumo = await casarNovidades({ db, log });
+    log.info(resumo, 'novidades atualizadas');
+  } catch (erro) {
+    log.error({ err: erro }, 'novidades falharam');
   }
 }
 

@@ -160,6 +160,10 @@
   color: var(--tinta-3);
 }
 
+.novas {
+  color: var(--sinal);
+}
+
 .excluir:hover {
   color: var(--sinal);
 }

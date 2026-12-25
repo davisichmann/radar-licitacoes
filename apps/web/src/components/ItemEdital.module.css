@@ -97,6 +97,24 @@
   color: var(--tinta-3);
 }
 
+/* Novidade ainda não aberta: etiqueta em negativo, como um "urgente" de jornal. */
+.novo {
+  padding: 0.05rem 0.4rem;
+  background: var(--tinta);
+  color: var(--papel);
+  letter-spacing: 0.12em;
+}
+
+.item[data-novo='false'] .objeto {
+  color: var(--tinta-2);
+}
+
+.perfis {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--tinta-3);
+}
+
 .item[data-compacto='true'] .linha {
   padding-block: 0.8rem;
 }

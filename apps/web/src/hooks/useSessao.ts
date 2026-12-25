@@ -46,7 +46,9 @@ export function useSair() {
     mutationFn: sair,
     onSuccess: () => {
       qc.setQueryData(CHAVE, null);
-      qc.removeQueries({ queryKey: ['perfis'] }); // dados de um usuário não ficam para o próximo
+      // Dados de um usuário não ficam para o próximo.
+      qc.removeQueries({ queryKey: ['perfis'] });
+      qc.removeQueries({ queryKey: ['novidades'] });
     },
   });
 }
