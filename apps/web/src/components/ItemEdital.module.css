@@ -109,6 +109,10 @@
   color: var(--tinta-2);
 }
 
+.salvo {
+  color: var(--ambar);
+}
+
 .perfis {
   font-size: 0.75rem;
   font-style: italic;

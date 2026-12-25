@@ -1,0 +1,40 @@
+.envoltorio {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.botao {
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--tinta);
+  background: transparent;
+  color: var(--tinta);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    color 150ms,
+    box-shadow 150ms;
+}
+
+.botao:hover {
+  box-shadow: 4px 4px 0 var(--sinal);
+}
+
+/* Ligado: a estrela fica âmbar, a cor de "atenção, isto é seu" (o vermelho é só para prazo). */
+.botao[aria-pressed='true'] {
+  border-color: var(--ambar);
+  background: var(--ambar-fundo);
+}
+
+.botao[aria-pressed='true'] span {
+  color: var(--ambar);
+}
+
+.erro {
+  max-width: 18rem;
+  font-size: 0.8rem;
+  color: var(--sinal);
+}

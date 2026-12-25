@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { EditalResumo } from '../api/editais';
+import { useEstaSalvo } from '../hooks/useSalvos';
 import { formatarMoedaCompacta, suavizarCaixaAlta } from '../lib/formatos';
 import { Prazo } from './Prazo';
 import styles from './ItemEdital.module.css';
@@ -17,6 +18,7 @@ interface Props {
 
 export function ItemEdital({ edital, indice, compacto = false, novo, perfis, onAbrir }: Props) {
   const local = [edital.municipio, edital.uf].filter(Boolean).join(' · ');
+  const salvo = useEstaSalvo(edital.id);
   return (
     <li
       className={styles.item}
@@ -33,6 +35,11 @@ export function ItemEdital({ edital, indice, compacto = false, novo, perfis, onA
             {novo && <span className={styles.novo}>Novo</span>}
             <span className={styles.modalidade}>{edital.modalidade.nome}</span>
             <span>{local}</span>
+            {salvo && (
+              <span className={styles.salvo} title="Você acompanha este edital">
+                ★ Acompanhando
+              </span>
+            )}
             {edital.srp && (
               <span className={styles.selo} title="Sistema de Registro de Preços">
                 SRP

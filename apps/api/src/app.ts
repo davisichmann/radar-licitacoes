@@ -12,6 +12,7 @@ import { cnaesRoutes } from './modules/cnaes/cnaes-routes.js';
 import { editaisRoutes } from './modules/editais/editais-routes.js';
 import { novidadesRoutes } from './modules/novidades/novidades-routes.js';
 import { perfisRoutes } from './modules/perfis/perfis-routes.js';
+import { salvosRoutes } from './modules/salvos/salvos-routes.js';
 
 // Mensagens de validação em português (ex.: "Número muito pequeno: esperado >= 0").
 z.config(z.locales.ptBR());
@@ -92,6 +93,7 @@ export function buildApp({
       api.register(authRoutes(db, { cookieSeguro, limiteTentativas }));
       api.register(perfisRoutes(db));
       api.register(novidadesRoutes(db));
+      api.register(salvosRoutes(db));
       api.register(cnaesRoutes(db));
       api.register(descadastroRoutes(db, segredo));
     },

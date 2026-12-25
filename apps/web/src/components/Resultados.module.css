@@ -57,6 +57,11 @@ section[data-atualizando='true'] {
   border-color: var(--sinal);
 }
 
+/* Bloco de encerrados (tela Acompanhando): em segundo plano. */
+.grupo[data-faixa='encerrados'] .lista {
+  opacity: 0.65;
+}
+
 .mais {
   display: flex;
   align-items: center;
